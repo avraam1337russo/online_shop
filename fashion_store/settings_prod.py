@@ -5,7 +5,7 @@ from .settings import *
 # SECURITY
 DEBUG = os.environ.get('DEBUG')
 #ALLOWED_HOSTS = ['your-domain.com', 'www.your-domain.com', '45.89.111.125']
-ALLOWED_HOSTS = [os.getenv("IP_SERVER"), 'localhost', '127.0.0.1', 'www.gekatashop.duckdns.org', 'gekatashop.duckdns.org']
+ALLOWED_HOSTS = [os.getenv("IP_SERVER"), 'localhost', '127.0.0.1', os.getenv('WWW_DOMAIN'), os.getenv("DOMAIN")]
 
 
 # Для безопасности
