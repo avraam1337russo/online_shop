@@ -1,0 +1,555 @@
+
+{% extends 'store/base.html' %}
+
+{% block title %}{{ product.name }} - Luxury Fashion Store{% endblock %}
+
+{% block content %}
+<style>
+    .product-detail {
+        max-width: 1400px;
+        margin: 60px auto;
+        padding: 0 40px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 80px;
+    }
+
+    .product-images-section {
+        position: sticky;
+        top: 120px;
+        height: fit-content;
+    }
+
+    .main-image-container {
+        width: 100%;
+        aspect-ratio: 3/4;
+        background: white;
+        margin-bottom: 20px;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .main-image {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        max-width: 100%;
+        max-height: 100%;
+    }
+
+    .additional-images {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .additional-image {
+        aspect-ratio: 1;
+        object-fit: cover;
+        cursor: pointer;
+        opacity: 0.6;
+        transition: all 0.3s;
+        border: 2px solid transparent;
+    }
+
+    .additional-image:hover {
+        opacity: 1;
+        transform: scale(1.05);
+    }
+
+    .additional-image.active {
+        opacity: 1;
+        border-color: var(--primary);
+    }
+
+    .product-info {
+        padding-top: 20px;
+    }
+
+    .breadcrumb {
+        font-size: 14px;
+        color: #666;
+        margin-bottom: 20px;
+    }
+
+    .breadcrumb a {
+        color: #666;
+        text-decoration: none;
+    }
+
+    .breadcrumb a:hover {
+        color: var(--primary);
+    }
+
+    .product-title {
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 10px;
+        letter-spacing: -0.5px;
+    }
+
+    .product-subtitle {
+        font-size: 14px;
+        color: #999;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 30px;
+    }
+
+    .price-section {
+        margin-bottom: 30px;
+    }
+
+    .current-price {
+        font-size: 36px;
+        font-weight: 700;
+        margin-right: 15px;
+    }
+
+    .old-price-large {
+        font-size: 24px;
+        color: #999;
+        text-decoration: line-through;
+        margin-right: 15px;
+    }
+
+    .discount-badge {
+        background: #e74c3c;
+        color: white;
+        padding: 6px 12px;
+        font-size: 14px;
+        font-weight: 600;
+        border-radius: 2px;
+    }
+
+    .size-selector {
+        margin-bottom: 30px;
+    }
+
+    .size-label {
+        font-size: 14px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 15px;
+        display: block;
+    }
+
+    .size-options {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .size-option {
+        padding: 12px 20px;
+        border: 1px solid var(--border);
+        cursor: pointer;
+        transition: all 0.3s;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .size-option:hover {
+        border-color: var(--primary);
+    }
+
+    .size-option.selected {
+        background: var(--primary);
+        color: var(--secondary);
+        border-color: var(--primary);
+    }
+
+    .quantity-selector {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+
+    .quantity-label {
+        font-size: 14px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .quantity-controls {
+        display: flex;
+        align-items: center;
+        border: 1px solid var(--border);
+    }
+
+    .quantity-btn {
+        padding: 10px 15px;
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 18px;
+        transition: background 0.3s;
+    }
+
+    .quantity-btn:hover {
+        background: var(--light-gray);
+    }
+
+    .quantity-value {
+        padding: 10px 20px;
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+        min-width: 60px;
+        text-align: center;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 40px;
+    }
+
+    .btn-large {
+        flex: 1;
+        padding: 18px 40px;
+        font-size: 16px;
+    }
+
+    .product-description {
+        margin-bottom: 40px;
+        padding-top: 40px;
+        border-top: 1px solid var(--border);
+    }
+
+    .description-title {
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 15px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .description-text {
+        color: #666;
+        line-height: 1.8;
+    }
+
+    .product-details {
+        margin-bottom: 40px;
+    }
+
+    .detail-item {
+        display: flex;
+        padding: 15px 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .detail-label {
+        font-weight: 600;
+        min-width: 150px;
+    }
+
+    .detail-value {
+        color: #666;
+    }
+
+    .image-info {
+        font-size: 12px;
+        color: #999;
+        text-align: center;
+        margin-top: 10px;
+        font-style: italic;
+    }
+
+    /* Стили для мобильной версии */
+    @media (max-width: 1024px) {
+        .product-detail {
+            grid-template-columns: 1fr;
+            gap: 40px;
+            padding: 0 20px;
+        }
+
+        .product-images-section {
+            position: static;
+        }
+
+        .additional-images {
+            grid-template-columns: repeat(4, 1fr);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .additional-images {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .main-image-container {
+            aspect-ratio: 4/5;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .additional-images {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+</style>
+
+<div class="product-detail">
+    <!-- Product Images Section -->
+    <div class="product-images-section">
+        <!-- Main Image -->
+        <div class="main-image-container">
+            {% if product.image %}
+            <img src="{{ product.image.url }}"
+                 alt="{{ product.name }}"
+                 class="main-image"
+                 id="mainImage"
+                 loading="eager">
+            {% else %}
+            <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=800"
+                 alt="{{ product.name }}"
+                 class="main-image"
+                 id="mainImage"
+                 loading="eager">
+            {% endif %}
+        </div>
+
+        <!-- Additional Images (под главным фото) -->
+        {% if product.images.all %}
+            <div class="additional-images">
+                {% for image in product.images.all %}
+                <img src="{{ image.image.url }}"
+                     alt="{{ product.name }} - фото {{ forloop.counter }}"
+                     class="additional-image {% if forloop.first %}active{% endif %}"
+                     onclick="changeImage(this.src, this)"
+                     loading="lazy">
+                {% endfor %}
+            </div>
+        {% else %}
+            <!-- Заглушки если нет дополнительных фото -->
+            <div class="additional-images">
+                <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=200&fit=crop"
+                     class="additional-image active"
+                     onclick="changeImage(this.src, this)"
+                     alt="Основное фото товара"
+                     loading="lazy">
+                <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=200&fit=crop"
+                     class="additional-image"
+                     onclick="changeImage(this.src, this)"
+                     alt="Фото товара сбоку"
+                     loading="lazy">
+                <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=200&fit=crop"
+                     class="additional-image"
+                     onclick="changeImage(this.src, this)"
+                     alt="Фото деталей товара"
+                     loading="lazy">
+                <img src="https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=200&fit=crop"
+                     class="additional-image"
+                     onclick="changeImage(this.src, this)"
+                     alt="Фото товара на модели"
+                     loading="lazy">
+            </div>
+        {% endif %}
+
+        <p class="image-info">Нажмите на миниатюру для увеличения</p>
+    </div>
+
+    <!-- Product Info -->
+    <div class="product-info">
+        <div class="breadcrumb">
+            <a href="{% url 'store:home' %}">Главная</a> /
+            <a href="{% url 'store:product_list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a> /
+            {{ product.name }}
+        </div>
+
+        <div class="product-subtitle">{{ product.brand.name }}</div>
+        <h1 class="product-title">{{ product.name }}</h1>
+
+        <div class="price-section">
+            <span class="current-price">{{ product.price }} ₽</span>
+            {% if product.old_price %}
+            <span class="old-price-large">{{ product.old_price }} ₽</span>
+            <span class="discount-badge">-{{ product.discount_percentage }}%</span>
+            {% endif %}
+        </div>
+
+        <!-- Size Selector -->
+        <div class="size-selector">
+            <span class="size-label">Выберите размер</span>
+            <div class="size-options">
+                {% for size in product.available_sizes %}
+                <div class="size-option" onclick="selectSize(this)">{{ size }}</div>
+                {% empty %}
+                <div class="size-option" onclick="selectSize(this)">XS</div>
+                <div class="size-option" onclick="selectSize(this)">S</div>
+                <div class="size-option" onclick="selectSize(this)">M</div>
+                <div class="size-option" onclick="selectSize(this)">L</div>
+                <div class="size-option" onclick="selectSize(this)">XL</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Quantity Selector -->
+        <div class="quantity-selector">
+            <span class="quantity-label">Количество</span>
+            <div class="quantity-controls">
+                <button class="quantity-btn" onclick="changeQuantity(-1)">−</button>
+                <span class="quantity-value" id="quantity">1</span>
+                <button class="quantity-btn" onclick="changeQuantity(1)">+</button>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <button class="btn btn-large" onclick="addToCart()">Добавить в корзину</button>
+            <button class="btn btn-large btn-outline" onclick="addToWishlist()">♡</button>
+        </div>
+
+        <!-- Description -->
+        <div class="product-description">
+            <h3 class="description-title">Описание</h3>
+            <p class="description-text">
+                {{ product.description|default:"Роскошный предмет гардероба от известного бренда. Изготовлен из высококачественных материалов с вниманием к каждой детали. Идеально подходит для создания элегантного образа." }}
+            </p>
+        </div>
+
+        <!-- Product Details -->
+        <div class="product-details">
+            <h3 class="description-title">Характеристики</h3>
+            {% if product.material %}
+            <div class="detail-item">
+                <span class="detail-label">Материал:</span>
+                <span class="detail-value">{{ product.material }}</span>
+            </div>
+            {% endif %}
+            <div class="detail-item">
+                <span class="detail-label">Цвет:</span>
+                <span class="detail-value">{{ product.color|default:"Черный" }}</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Артикул:</span>
+                <span class="detail-value">#{{ product.id }}{{ product.slug|slice:":5"|upper }}</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Наличие:</span>
+                <span class="detail-value">{% if product.in_stock %}В наличии{% else %}Под заказ{% endif %}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let quantity = 1;
+    let selectedSize = null;
+
+    function changeImage(src, element) {
+        // Меняем главное фото
+        document.getElementById('mainImage').src = src;
+
+        // Убираем активный класс у всех миниатюр
+        document.querySelectorAll('.additional-image').forEach(img => {
+            img.classList.remove('active');
+        });
+
+        // Добавляем активный класс к выбранной миниатюре
+        if (element) {
+            element.classList.add('active');
+        }
+
+        // Плавный скролл к главному фото (для мобильных)
+        if (window.innerWidth < 1024) {
+            document.querySelector('.main-image-container').scrollIntoView({
+                behavior: 'smooth',
+                block: 'center'
+            });
+        }
+    }
+
+    function selectSize(element) {
+        document.querySelectorAll('.size-option').forEach(opt => {
+            opt.classList.remove('selected');
+        });
+        element.classList.add('selected');
+        selectedSize = element.textContent;
+    }
+
+    function changeQuantity(delta) {
+        quantity = Math.max(1, quantity + delta);
+        document.getElementById('quantity').textContent = quantity;
+    }
+
+    function addToCart() {
+        if (!selectedSize) {
+            alert('Пожалуйста, выберите размер');
+            return;
+        }
+
+        const product = {
+            id: '{{ product.id }}',
+            name: '{{ product.name }}',
+            price: {{ product.price }},
+            size: selectedSize,
+            quantity: quantity,
+            image: document.getElementById('mainImage').src
+        };
+
+        let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        const existingItem = cart.find(item => item.id === product.id && item.size === product.size);
+
+        if (existingItem) {
+            existingItem.quantity += quantity;
+        } else {
+            cart.push(product);
+        }
+
+        localStorage.setItem('cart', JSON.stringify(cart));
+        updateCartCount();
+
+        // Анимация добавления в корзину
+        const btn = event.target;
+        const originalText = btn.textContent;
+        btn.textContent = '✓ Добавлено';
+        btn.style.backgroundColor = '#10b981';
+
+        setTimeout(() => {
+            btn.textContent = originalText;
+            btn.style.backgroundColor = '';
+        }, 1500);
+    }
+
+    function addToWishlist() {
+        const btn = event.target;
+        btn.textContent = '❤';
+        btn.style.color = '#ef4444';
+
+        setTimeout(() => {
+            btn.textContent = '♡';
+            btn.style.color = '';
+        }, 1000);
+    }
+
+    function updateCartCount() {
+        const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+        const cartCountElement = document.querySelector('.cart-count');
+        if (cartCountElement) {
+            cartCountElement.textContent = count;
+        }
+    }
+
+    // Инициализация при загрузке
+    document.addEventListener('DOMContentLoaded', function() {
+        // Делаем первую миниатюру активной
+        const firstThumbnail = document.querySelector('.additional-image');
+        if (firstThumbnail) {
+            firstThumbnail.classList.add('active');
+        }
+
+        // Обновляем счетчик корзины
+        updateCartCount();
+    });
+</script>
+{% endblock %}
+

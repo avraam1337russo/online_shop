@@ -1,0 +1,137 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Luxury Fashion Store - Главная{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <h1>Новая Коллекция 2024</h1>
+    <p>Эксклюзивная роскошная мода от ведущих мировых брендов</p>
+    <a href="{% url 'store:product_list' %}" class="btn">Смотреть коллекцию</a>
+</section>
+
+<!-- Categories -->
+<section class="container">
+    <h2 class="section-title">Категории</h2>
+    <div class="categories-grid">
+        {% for category in categories %}
+        <a href="{% url 'store:product_list' %}?category={{ category.slug }}" class="category-card">
+            {% if category.image %}
+            <img src="{{ category.image.url }}" alt="{{ category.name }}">
+            {% else %}
+            <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=500" alt="{{ category.name }}">
+            {% endif %}
+            <div class="category-overlay">
+                <h3 class="category-name">{{ category.name }}</h3>
+            </div>
+        </a>
+        {% empty %}
+        <a href="#" class="category-card">
+            <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=500" alt="Женская одежда">
+            <div class="category-overlay">
+                <h3 class="category-name">Женщинам</h3>
+            </div>
+        </a>
+        <a href="#" class="category-card">
+            <img src="https://images.unsplash.com/photo-1488161628813-04466f872be2?w=500" alt="Мужская одежда">
+            <div class="category-overlay">
+                <h3 class="category-name">Мужчинам</h3>
+            </div>
+        </a>
+        <a href="#" class="category-card">
+            <img src="https://images.unsplash.com/photo-1460353581641-37baddab0fa2?w=500" alt="Аксессуары">
+            <div class="category-overlay">
+                <h3 class="category-name">Аксессуары</h3>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Featured Products -->
+<section class="container">
+    <h2 class="section-title">Избранное</h2>
+    <div class="product-grid">
+        {% for product in featured_products %}
+        <a href="{% url 'store:product_detail' product.slug %}" class="product-card">
+            {% if product.discount_percentage %}
+            <span class="product-badge">-{{ product.discount_percentage }}%</span>
+            {% endif %}
+            {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image">
+            {% else %}
+            <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=500" alt="{{ product.name }}" class="product-image">
+            {% endif %}
+            <div class="product-brand">{{ product.brand.name }}</div>
+            <h3 class="product-name">{{ product.name }}</h3>
+            <div class="product-price">
+                {{ product.price }} ₽
+                {% if product.old_price %}
+                <span class="old-price">{{ product.old_price }} ₽</span>
+                {% endif %}
+            </div>
+        </a>
+        {% empty %}
+        <!-- Demo products -->
+        {% for i in "12345678" %}
+        <a href="#" class="product-card">
+            {% if forloop.counter|divisibleby:3 %}
+            <span class="product-badge">-30%</span>
+            {% endif %}
+            <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=500" alt="Product" class="product-image">
+            <div class="product-brand">GUCCI</div>
+            <h3 class="product-name">Роскошное платье с принтом</h3>
+            <div class="product-price">
+                45 000 ₽
+                {% if forloop.counter|divisibleby:3 %}
+                <span class="old-price">65 000 ₽</span>
+                {% endif %}
+            </div>
+        </a>
+        {% endfor %}
+        {% endfor %}
+    </div>
+</section>
+
+<!-- New Arrivals -->
+<section class="container" style="background: var(--light-gray); margin: 0; padding: 80px 40px; max-width: 100%;">
+    <div style="max-width: 1400px; margin: 0 auto;">
+        <h2 class="section-title">Новинки</h2>
+        <div class="product-grid">
+            {% for product in new_arrivals %}
+            <a href="{% url 'store:product_detail' product.slug %}" class="product-card">
+                <span class="product-badge">NEW</span>
+                {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image">
+                {% else %}
+                <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=500" alt="{{ product.name }}" class="product-image">
+                {% endif %}
+                <div class="product-brand">{{ product.brand.name }}</div>
+                <h3 class="product-name">{{ product.name }}</h3>
+                <div class="product-price">{{ product.price }} ₽</div>
+            </a>
+            {% empty %}
+            <!-- Demo new arrivals -->
+            {% for i in "12345678" %}
+            <a href="#" class="product-card">
+                <span class="product-badge">NEW</span>
+                <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=500" alt="Product" class="product-image">
+                <div class="product-brand">PRADA</div>
+                <h3 class="product-name">Стильная куртка из натуральной кожи</h3>
+                <div class="product-price">89 000 ₽</div>
+            </a>
+            {% endfor %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Promo Banner -->
+<section class="container">
+    <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); padding: 80px 40px; text-align: center; color: white; border-radius: 4px;">
+        <h2 style="font-size: 42px; margin-bottom: 20px;">Сезонная распродажа</h2>
+        <p style="font-size: 20px; margin-bottom: 30px;">Скидки до 50% на избранные коллекции</p>
+        <a href="{% url 'store:product_list' %}" class="btn btn-outline">Смотреть предложения</a>
+    </div>
+</section>
+{% endblock %}

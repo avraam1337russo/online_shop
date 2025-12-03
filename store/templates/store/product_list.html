@@ -1,0 +1,290 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Каталог - Luxury Fashion Store{% endblock %}
+
+{% block content %}
+<style>
+    .catalog-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 40px;
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 40px;
+    }
+
+    .filters {
+        position: sticky;
+        top: 120px;
+        height: fit-content;
+    }
+
+    .filter-section {
+        margin-bottom: 30px;
+        padding-bottom: 30px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .filter-section:last-child {
+        border-bottom: none;
+    }
+
+    .filter-title {
+        font-size: 14px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 15px;
+    }
+
+    .filter-option {
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+    }
+
+    .filter-option input {
+        margin-right: 10px;
+    }
+
+    .filter-option label {
+        font-size: 14px;
+        cursor: pointer;
+    }
+
+    .price-inputs {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+    }
+
+    .price-inputs input {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid var(--border);
+        font-size: 14px;
+    }
+
+    .catalog-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+
+    .results-count {
+        font-size: 14px;
+        color: #666;
+    }
+
+    .sort-select {
+        padding: 10px 15px;
+        border: 1px solid var(--border);
+        font-size: 14px;
+        cursor: pointer;
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 60px;
+    }
+
+    .pagination a, .pagination span {
+        padding: 10px 15px;
+        border: 1px solid var(--border);
+        text-decoration: none;
+        color: var(--text);
+        transition: all 0.3s;
+    }
+
+    .pagination a:hover {
+        background: var(--primary);
+        color: var(--secondary);
+        border-color: var(--primary);
+    }
+
+    .pagination .current {
+        background: var(--primary);
+        color: var(--secondary);
+        border-color: var(--primary);
+    }
+
+    @media (max-width: 768px) {
+        .catalog-container {
+            grid-template-columns: 1fr;
+            padding: 20px;
+        }
+
+        .filters {
+            position: static;
+        }
+    }
+</style>
+
+<div class="catalog-container">
+    <!-- Filters Sidebar -->
+    <aside class="filters">
+        <h2 style="font-size: 24px; margin-bottom: 30px;">Фильтры</h2>
+        
+        <form method="get" id="filterForm">
+            <!-- Category Filter -->
+            <div class="filter-section">
+                <div class="filter-title">Категория</div>
+                {% for category in categories %}
+                <div class="filter-option">
+                    <input type="radio" name="category" value="{{ category.slug }}" id="cat_{{ category.id }}"
+                           {% if request.GET.category == category.slug %}checked{% endif %}>
+                    <label for="cat_{{ category.id }}">{{ category.name }}</label>
+                </div>
+                {% empty %}
+                <div class="filter-option">
+                    <input type="radio" name="category" value="women" id="cat_women">
+                    <label for="cat_women">Женщинам</label>
+                </div>
+                <div class="filter-option">
+                    <input type="radio" name="category" value="men" id="cat_men">
+                    <label for="cat_men">Мужчинам</label>
+                </div>
+                <div class="filter-option">
+                    <input type="radio" name="category" value="accessories" id="cat_acc">
+                    <label for="cat_acc">Аксессуары</label>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Brand Filter -->
+            <div class="filter-section">
+                <div class="filter-title">Бренд</div>
+                {% for brand in brands %}
+                <div class="filter-option">
+                    <input type="checkbox" name="brand" value="{{ brand.slug }}" id="brand_{{ brand.id }}"
+                           {% if request.GET.brand == brand.slug %}checked{% endif %}>
+                    <label for="brand_{{ brand.id }}">{{ brand.name }}</label>
+                </div>
+                {% empty %}
+                <div class="filter-option">
+                    <input type="checkbox" name="brand" value="gucci" id="brand_gucci">
+                    <label for="brand_gucci">Gucci</label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" name="brand" value="prada" id="brand_prada">
+                    <label for="brand_prada">Prada</label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" name="brand" value="versace" id="brand_versace">
+                    <label for="brand_versace">Versace</label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" name="brand" value="dior" id="brand_dior">
+                    <label for="brand_dior">Dior</label>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Price Filter -->
+            <div class="filter-section">
+                <div class="filter-title">Цена (₽)</div>
+                <div class="price-inputs">
+                    <input type="number" name="min_price" placeholder="От" value="{{ request.GET.min_price }}">
+                    <input type="number" name="max_price" placeholder="До" value="{{ request.GET.max_price }}">
+                </div>
+            </div>
+
+            <button type="submit" class="btn" style="width: 100%; margin-top: 20px;">Применить</button>
+            <a href="{% url 'store:product_list' %}" style="display: block; text-align: center; margin-top: 10px; color: #666; text-decoration: none; font-size: 14px;">Сбросить фильтры</a>
+        </form>
+    </aside>
+
+    <!-- Products Grid -->
+    <div>
+        <div class="catalog-header">
+            <div class="results-count">
+                {% if page_obj %}
+                Найдено: {{ page_obj.paginator.count }} товаров
+                {% else %}
+                Найдено: 24 товара
+                {% endif %}
+            </div>
+            <select class="sort-select" name="sort" onchange="this.form.submit()">
+                <option value="name">По названию</option>
+                <option value="price_low" {% if request.GET.sort == 'price_low' %}selected{% endif %}>Сначала дешевые</option>
+                <option value="price_high" {% if request.GET.sort == 'price_high' %}selected{% endif %}>Сначала дорогие</option>
+                <option value="newest" {% if request.GET.sort == 'newest' %}selected{% endif %}>Новинки</option>
+            </select>
+        </div>
+
+        <div class="product-grid">
+            {% for product in page_obj %}
+            <a href="{% url 'store:product_detail' product.slug %}" class="product-card">
+                {% if product.discount_percentage %}
+                <span class="product-badge">-{{ product.discount_percentage }}%</span>
+                {% endif %}
+                {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image">
+                {% else %}
+                <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=500" alt="{{ product.name }}" class="product-image">
+                {% endif %}
+                <div class="product-brand">{{ product.brand.name }}</div>
+                <h3 class="product-name">{{ product.name }}</h3>
+                <div class="product-price">
+                    {{ product.price }} ₽
+                    {% if product.old_price %}
+                    <span class="old-price">{{ product.old_price }} ₽</span>
+                    {% endif %}
+                </div>
+            </a>
+            {% empty %}
+            <!-- Demo products -->
+<!--            {% for i in "123456789012" %}-->
+<!--            <a href="#" class="product-card">-->
+<!--                {% if forloop.counter|divisibleby:4 %}-->
+<!--                <span class="product-badge">-25%</span>-->
+<!--                {% endif %}-->
+<!--                <img src="https://images.unsplash.com/photo-{{ forloop.counter }}515886657613-9f3515b0c78f?w=500" alt="Product" class="product-image">-->
+<!--                <div class="product-brand">GUCCI</div>-->
+<!--                <h3 class="product-name">Элегантное платье коллекция весна-лето</h3>-->
+<!--                <div class="product-price">-->
+<!--                    {{ forloop.counter }}5 000 ₽-->
+<!--                    {% if forloop.counter|divisibleby:4 %}-->
+<!--                    <span class="old-price">{{ forloop.counter }}8 000 ₽</span>-->
+<!--                    {% endif %}-->
+<!--                </div>-->
+<!--            </a>-->
+<!--            {% endfor %}-->
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj and page_obj.has_other_pages %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Назад</a>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                <span class="current">{{ num }}</span>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <a href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Вперед</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    // Auto-submit form on filter change
+    document.querySelectorAll('.filters input[type="radio"], .filters input[type="checkbox"]').forEach(input => {
+        input.addEventListener('change', () => {
+            document.getElementById('filterForm').submit();
+        });
+    });
+</script>
+{% endblock %}

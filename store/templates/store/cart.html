@@ -1,0 +1,362 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Корзина - Luxury Fashion Store{% endblock %}
+
+{% block content %}
+<style>
+    .cart-container {
+        max-width: 1200px;
+        margin: 60px auto;
+        padding: 0 40px;
+    }
+
+    .cart-header {
+        text-align: center;
+        margin-bottom: 50px;
+    }
+
+    .cart-header h1 {
+        font-size: 36px;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .cart-content {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 60px;
+    }
+
+    .cart-items {
+        background: white;
+    }
+
+    .cart-item {
+        display: grid;
+        grid-template-columns: 120px 1fr auto;
+        gap: 20px;
+        padding: 30px 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .item-image {
+        width: 120px;
+        height: 160px;
+        object-fit: cover;
+        background: var(--light-gray);
+    }
+
+    .item-details {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .item-brand {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #999;
+        margin-bottom: 5px;
+    }
+
+    .item-name {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+
+    .item-size {
+        font-size: 14px;
+        color: #666;
+        margin-bottom: 15px;
+    }
+
+    .item-quantity {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .qty-btn {
+        width: 30px;
+        height: 30px;
+        border: 1px solid var(--border);
+        background: none;
+        cursor: pointer;
+        font-size: 16px;
+        transition: all 0.3s;
+    }
+
+    .qty-btn:hover {
+        background: var(--primary);
+        color: var(--secondary);
+        border-color: var(--primary);
+    }
+
+    .qty-value {
+        width: 40px;
+        text-align: center;
+        font-weight: 600;
+    }
+
+    .item-price-section {
+        text-align: right;
+    }
+
+    .item-price {
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 15px;
+    }
+
+    .remove-btn {
+        color: #e74c3c;
+        text-decoration: none;
+        font-size: 14px;
+        cursor: pointer;
+    }
+
+    .remove-btn:hover {
+        text-decoration: underline;
+    }
+
+    .cart-summary {
+        background: var(--light-gray);
+        padding: 30px;
+        height: fit-content;
+        position: sticky;
+        top: 120px;
+    }
+
+    .summary-title {
+        font-size: 20px;
+        font-weight: 700;
+        margin-bottom: 25px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 15px;
+        font-size: 15px;
+    }
+
+    .summary-row.total {
+        font-size: 20px;
+        font-weight: 700;
+        padding-top: 20px;
+        border-top: 2px solid var(--border);
+        margin-top: 20px;
+    }
+
+    .promo-code {
+        margin: 25px 0;
+    }
+
+    .promo-input {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid var(--border);
+        margin-bottom: 10px;
+        font-size: 14px;
+    }
+
+    .checkout-btn {
+        width: 100%;
+        margin-top: 25px;
+    }
+
+    .empty-cart {
+        text-align: center;
+        padding: 80px 20px;
+    }
+
+    .empty-cart-icon {
+        font-size: 80px;
+        margin-bottom: 20px;
+        opacity: 0.3;
+    }
+
+    .empty-cart h2 {
+        font-size: 28px;
+        margin-bottom: 15px;
+    }
+
+    .empty-cart p {
+        color: #666;
+        margin-bottom: 30px;
+    }
+
+    @media (max-width: 1024px) {
+        .cart-content {
+            grid-template-columns: 1fr;
+        }
+
+        .cart-summary {
+            position: static;
+        }
+
+        .cart-item {
+            grid-template-columns: 80px 1fr;
+        }
+
+        .item-price-section {
+            grid-column: 1 / -1;
+            text-align: left;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+    }
+</style>
+
+<div class="cart-container">
+    <div class="cart-header">
+        <h1>Корзина</h1>
+        <p id="itemCount" style="color: #666;">Загрузка...</p>
+    </div>
+
+    <div id="cartContent">
+        <!-- Будет заполнено JavaScript -->
+    </div>
+</div>
+
+<script>
+    function loadCart() {
+        const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        const cartContent = document.getElementById('cartContent');
+        const itemCount = document.getElementById('itemCount');
+
+        if (cart.length === 0) {
+            cartContent.innerHTML = `
+                <div class="empty-cart">
+                    <div class="empty-cart-icon">🛍️</div>
+                    <h2>Ваша корзина пуста</h2>
+                    <p>Добавьте товары, чтобы продолжить покупки</p>
+                    <a href="{% url 'store:product_list' %}" class="btn">Перейти в каталог</a>
+                </div>
+            `;
+            itemCount.textContent = '';
+            return;
+        }
+
+        itemCount.textContent = `${cart.length} ${getItemWord(cart.length)}`;
+
+        const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        const shipping = subtotal > 10000 ? 0 : 500;
+        const total = subtotal + shipping;
+
+        cartContent.innerHTML = `
+            <div class="cart-content">
+                <div class="cart-items">
+                    ${cart.map((item, index) => `
+                        <div class="cart-item">
+                            <img src="${item.image}" alt="${item.name}" class="item-image">
+                            <div class="item-details">
+                                <div>
+                                    <div class="item-brand">LUXURY BRAND</div>
+                                    <div class="item-name">${item.name}</div>
+                                    <div class="item-size">Размер: ${item.size}</div>
+                                </div>
+                                <div class="item-quantity">
+                                    <button class="qty-btn" onclick="updateQuantity(${index}, -1)">−</button>
+                                    <span class="qty-value">${item.quantity}</span>
+                                    <button class="qty-btn" onclick="updateQuantity(${index}, 1)">+</button>
+                                </div>
+                            </div>
+                            <div class="item-price-section">
+                                <div class="item-price">${(item.price * item.quantity).toLocaleString()} ₽</div>
+                                <a class="remove-btn" onclick="removeItem(${index})">Удалить</a>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div class="cart-summary">
+                    <h3 class="summary-title">Итого</h3>
+                    
+                    <div class="summary-row">
+                        <span>Товары (${cart.length}):</span>
+                        <span>${subtotal.toLocaleString()} ₽</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Доставка:</span>
+                        <span>${shipping === 0 ? 'Бесплатно' : shipping.toLocaleString() + ' ₽'}</span>
+                    </div>
+                    
+                    ${shipping === 0 ? '' : `
+                        <div style="font-size: 12px; color: #27ae60; margin-top: 10px;">
+                            Добавьте товаров на ${(10000 - subtotal).toLocaleString()} ₽ для бесплатной доставки
+                        </div>
+                    `}
+                    
+                    <div class="summary-row total">
+                        <span>К оплате:</span>
+                        <span>${total.toLocaleString()} ₽</span>
+                    </div>
+
+                    <div class="promo-code">
+                        <input type="text" class="promo-input" placeholder="Промокод" id="promoInput">
+                        <button class="btn" style="width: 100%;" onclick="applyPromo()">Применить</button>
+                    </div>
+
+                    <a href="{% url 'store:checkout' %}" class="btn checkout-btn">Оформить заказ</a>
+                    
+                    <a href="{% url 'store:product_list' %}" style="display: block; text-align: center; margin-top: 20px; color: #666; text-decoration: none; font-size: 14px;">
+                        ← Продолжить покупки
+                    </a>
+                </div>
+            </div>
+        `;
+
+        updateCartCount();
+    }
+
+    function getItemWord(count) {
+        const lastDigit = count % 10;
+        const lastTwo = count % 100;
+        
+        if (lastTwo >= 11 && lastTwo <= 14) return 'товаров';
+        if (lastDigit === 1) return 'товар';
+        if (lastDigit >= 2 && lastDigit <= 4) return 'товара';
+        return 'товаров';
+    }
+
+    function updateQuantity(index, delta) {
+        const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        cart[index].quantity = Math.max(1, cart[index].quantity + delta);
+        localStorage.setItem('cart', JSON.stringify(cart));
+        loadCart();
+    }
+
+    function removeItem(index) {
+        if (confirm('Удалить товар из корзины?')) {
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            cart.splice(index, 1);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            loadCart();
+        }
+    }
+
+    function applyPromo() {
+        const promoCode = document.getElementById('promoInput').value.toUpperCase();
+        if (promoCode === 'LUXURY10') {
+            alert('Промокод применен! Скидка 10%');
+        } else if (promoCode) {
+            alert('Неверный промокод');
+        }
+    }
+
+    function updateCartCount() {
+        const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+        document.querySelector('.cart-count').textContent = count;
+    }
+
+    // Load cart on page load
+    loadCart();
+</script>
+{% endblock %}
